@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>新年第一杯奶茶请求</title>
+    <style>
+        body {
+            text-align: center;
+            padding: 20px 0;
+            font-family: 幼圆,微软雅黑;
+            background: linear-gradient(135deg, #ffd9e8 0%, #ff99cc 100%);
+            margin: 0;
+            min-height: 100vh;
+            box-sizing: border-box;
+            position: relative;
+        }
+        /* 小猫容器（和图片里的尺寸比例一致） */
+        .cat-svg {
+            width: 160px;
+            height: 160px;
+            margin: 20px auto;
+        }
+        .title {
+            color: #333;
+            font-size: 36px;
+            font-weight: bold;
+            margin: 20px 0 40px;
+            padding: 0 20px;
+            line-height: 1.5;
+        }
+        /* 按钮样式（还原图片里的大粉色按钮） */
+        .btn {
+            border: none;
+            border-radius: 80px;
+            font-size: 52px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #fff;
+            padding: 35px 90px;
+            margin: 10px;
+        }
+        .yes-btn {
+            background: #ff6699;
+            box-shadow: 0 10px 20px rgba(255, 102, 153, 0.4);
+            position: relative;
+        }
+        .no-btn {
+            background: #ffb3d1;
+            font-size: 36px;
+            padding: 20px 70px;
+        }
+        .btn:hover {
+            transform: translateY(-5px);
+        }
+        /* 不可以按钮提示框 */
+        .tip-box {
+            position: absolute;
+            background: #fff;
+            color: #ff6699;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 22px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(255, 102, 153, 0.4);
+            display: none;
+            z-index: 999;
+        }
+        .tip-box::after {
+            content: '';
+            position: absolute;
+            right: 30px;
+            bottom: -12px;
+            width: 24px;
+            height: 24px;
+            background: #fff;
+            transform: rotate(45deg);
+            box-shadow: 5px 5px 8px rgba(255, 102, 153, 0.2);
+        }
+        /* 感谢弹窗 */
+        .thank-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #fff;
+            padding: 30px 50px;
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(255, 102, 153, 0.5);
+            z-index: 9999;
+            display: none;
+            text-align: center;
+        }
+        .thank-text {
+            color: #ff6699;
+            font-size: 32px;
+            font-weight: bold;
+            margin: 0 0 20px;
+        }
+        .close-btn {
+            background: #ff6699;
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 30px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        /* 遮罩层 */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            z-index: 9998;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- 遮罩层 -->
+    <div class="overlay" id="overlay"></div>
+    <!-- 感谢弹窗 -->
+    <div class="thank-popup" id="thankPopup">
+        <div class="thank-text">谢谢你哦~🥤</div>
+        <button class="close-btn" onclick="closePopup()">确定</button>
+    </div>
+
+    <!-- 1:1还原图片里的小猫形状（分3个动作） -->
+    <svg class="cat-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <!-- 动作1：原图默认委屈小猫（抱手+抿嘴+灰耳朵块） -->
+        <g id="cat-default" stroke="#e5e5e5" stroke-width="1" fill="#ffffff">
+            <!-- 头部（椭圆，和原图小猫头型一致） -->
+            <ellipse cx="50" cy="40" rx="30" ry="35" />
+            <!-- 左耳灰色块（原图里的小灰斑） -->
+            <path d="M28 18 L18 8 L32 22 Z" fill="#d8d8d8" />
+            <!-- 右耳 -->
+            <path d="M72 18 L82 8 L68 22 Z" />
+            <!-- 腮红（原图粉扑扑的圆形） -->
+            <circle cx="32" cy="55" r="6" fill="#ffccd5" opacity="0.7" />
+            <!-- 眼睛（委屈眯成线） -->
+            <path d="M40 40 Q43 43 46 40" stroke="#333333" stroke-width="2" fill="none" />
+            <path d="M54 40 Q57 43 60 40" stroke="#333333" stroke-width="2" fill="none" />
+            <!-- 嘴巴（委屈抿嘴线） -->
+            <path d="M45 60 Q50 62 55 60" stroke="#ff6699" stroke-width="2" fill="none" />
+            <!-- 身体（小圆身） -->
+            <ellipse cx="50" cy="70" rx="18" ry="12" />
+            <!-- 前爪（抱手动作，和原图一致） -->
+            <circle cx="42" cy="70" r="4" fill="#333333" />
+            <circle cx="58" cy="70" r="4" fill="#333333" />
+            <!-- 尾巴（短圆尾，原图样式） -->
+            <path d="M75 45 Q85 40 Q80 50 Z" fill="#d8d8d8" />
+            <!-- 脸颊小伤痕（原图里的细小红线） -->
+            <path d="M68 28 Q70 30 Q69 32" stroke="#ff9999" stroke-width="1.5" fill="none" />
+        </g>
+
+        <!-- 动作2：超委屈小猫（掉眼泪，隐藏状态） -->
+        <g id="cat-sad" stroke="#e5e5e5" stroke-width="1" fill="#ffffff" style="display: none;">
+            <ellipse cx="50" cy="40" rx="30" ry="35" />
+            <path d="M28 18 L18 8 L32 22 Z" fill="#d8d8d8" />
+            <path d="M72 18 L82 8 L68 22 Z" />
+            <circle cx="32" cy="55" r="6" fill="#ffccd5" opacity="0.7" />
+            <!-- 哭眼+眼泪 -->
+            <path d="M40 40 Q43 44 46 40" stroke="#333333" stroke-width="2" fill="none" />
+            <path d="M54 40 Q57 44 60 40" stroke="#333333" stroke-width="2" fill="none" />
+            <path d="M40 45 Q38 55 Q40 60" stroke="#a8d8ff" stroke-width="2" fill="none" />
+            <path d="M60 45 Q62 55 Q60 60" stroke="#a8d8ff" stroke-width="2" fill="none" />
+            <!-- 哭嘴 -->
+            <path d="M45 60 Q50 65 Q55 60" stroke="#ff6699" stroke-width="2" fill="none" />
+            <ellipse cx="50" cy="70" rx="18" ry="12" />
+            <circle cx="42" cy="70" r="4" fill="#333333" />
+            <circle cx="58" cy="70" r="4" fill="#333333" />
+            <path d="M75 45 Q85 40 Q80 50 Z" fill="#d8d8d8" />
+            <path d="M68 28 Q70 30 Q69 32" stroke="#ff9999" stroke-width="1.5" fill="none" />
+        </g>
+
+        <!-- 动作3：开心小猫（笑+摆手，隐藏状态） -->
+        <g id="cat-happy" stroke="#e5e5e5" stroke-width="1" fill="#ffffff" style="display: none;">
+            <ellipse cx="50" cy="40" rx="30" ry="35" />
+            <path d="M28 18 L18 8 L32 22 Z" fill="#d8d8d8" />
+            <path d="M72 18 L82 8 L68 22 Z" />
+            <circle cx="32" cy="55" r="6" fill="#ffccd5" opacity="0.7" />
+            <!-- 笑眼 -->
+            <circle cx="42" cy="40" r="3" fill="#333333" />
+            <circle cx="58" cy="40" r="3" fill="#333333" />
+            <!-- 大笑嘴 -->
+            <path d="M40 60 Q50 70 Q60 60" stroke="#ff6699" stroke-width="2" fill="none" />
+            <ellipse cx="50" cy="70" rx="18" ry="12" />
+            <!-- 摆手动作 -->
+            <path d="M35 65 Q28 60 Q30 70 Z" stroke="#e5e5e5" stroke-width="1" fill="#ffffff" />
+            <circle cx="58" cy="70" r="4" fill="#333333" />
+            <!-- 摇尾巴 -->
+            <path d="M75 45 Q88 35 Q80 55 Z" fill="#d8d8d8" />
+            <path d="M68 28 Q70 30 Q69 32" stroke="#ff9999" stroke-width="1.5" fill="none" />
+        </g>
+    </svg>
+
+    <div class="title">可以请我喝新年的第一杯奶茶吗？</div>
+    <button class="btn yes-btn" onclick="yesClick()">可以</button>
+    <button class="btn no-btn" onclick="noClick()">不可以</button>
+    <div class="tip-box" id="tipBox"></div>
+
+    <script>
+        // DOM元素获取
+        const overlay = document.getElementById('overlay');
+        const thankPopup = document.getElementById('thankPopup');
+        const tipBox = document.getElementById('tipBox');
+        const yesBtn = document.querySelector('.yes-btn');
+        const noBtn = document.querySelector('.no-btn');
+        const catDefault = document.getElementById('cat-default');
+        const catSad = document.getElementById('cat-sad');
+        const catHappy = document.getElementById('cat-happy');
+
+        // 提示语数组
+        const tips = [
+            "真的不可以嘛🥺",
+            "你要不再想想~",
+            "再考虑下嘛~",
+            "呜呜就请我喝嘛",
+            "别这么狠心呀",
+            "奶茶超甜的哦"
+        ];
+
+        let sadState = 0; // 0=普通委屈，1=超委屈
+
+        // 隐藏所有小猫动作
+        function hideAllCats() {
+            catDefault.style.display = 'none';
+            catSad.style.display = 'none';
+            catHappy.style.display = 'none';
+        }
+
+        // 显示感谢弹窗
+        function showThankPopup() {
+            overlay.style.display = 'block';
+            thankPopup.style.display = 'block';
+        }
+
+        // 关闭弹窗
+        function closePopup() {
+            overlay.style.display = 'none';
+            thankPopup.style.display = 'none';
+        }
+
+        // 点击可以：开心小猫+弹窗+重置按钮大小
+        function yesClick() {
+            showThankPopup();
+            hideAllCats();
+            catHappy.style.display = 'block';
+            // 可选：重置可以按钮大小（如需保留放大可删除这两行）
+            yesBtn.style.fontSize = '52px';
+            yesBtn.style.padding = '35px 90px';
+        }
+
+        // 点击不可以：切换委屈动作+随机提示+放大可以按钮
+        function noClick() {
+            hideAllCats();
+            // 切换委屈/超委屈
+            sadState = (sadState + 1) % 2;
+            if (sadState === 0) {
+                catDefault.style.display = 'block';
+            } else {
+                catSad.style.display = 'block';
+            }
+
+            // 随机提示框
+            const randomTip = tips[Math.floor(Math.random() * tips.length)];
+            tipBox.innerText = randomTip;
+            const noBtnRect = noBtn.getBoundingClientRect();
+            tipBox.style.display = 'block';
+            tipBox.style.left = `${noBtnRect.left + (noBtnRect.width - tipBox.offsetWidth)/2}px`;
+            tipBox.style.top = `${noBtnRect.top - 60}px`;
+            clearTimeout(window.tipTimer);
+            window.tipTimer = setTimeout(() => tipBox.style.display = 'none', 3000);
+
+            // 放大可以按钮
+            const fontSize = parseInt(window.getComputedStyle(yesBtn).fontSize);
+            const paddingT = parseInt(window.getComputedStyle(yesBtn).paddingTop);
+            const paddingL = parseInt(window.getComputedStyle(yesBtn).paddingLeft);
+            yesBtn.style.fontSize = `${fontSize + 8}px`;
+            yesBtn.style.padding = `${paddingT + 6}px ${paddingL + 12}px`;
+        }
+    </script>
+</body>
+</html>
